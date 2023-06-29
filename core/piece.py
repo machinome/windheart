@@ -1,5 +1,5 @@
 from core.renderable import Renderable
-from solid import rotate, translate
+from solid2 import rotate, translate
 
 
 class Piece(Renderable):

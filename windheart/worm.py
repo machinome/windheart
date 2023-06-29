@@ -1,6 +1,6 @@
 from math import pi, ceil
 from math_degree import cos
-from solid import translate, rotate, union, difference, cylinder
+from solid2 import translate, rotate, union, difference, cylinder
 import parameters as p
 from scad_dependencies import Getriebe
 from core.piece import Piece

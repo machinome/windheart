@@ -1,7 +1,7 @@
 from math import pi
 from math_degree import sin, cos
-from solid import (translate, rotate, union, difference, cylinder,
-                   rotate_extrude, circle, square)
+from solid2 import (translate, rotate, union, difference, cylinder,
+                    rotate_extrude, circle, square)
 from scad_dependencies import Getriebe
 import parameters as p
 from core.piece import Piece

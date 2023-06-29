@@ -3,8 +3,8 @@ import sys
 import time
 import inspect
 from subprocess import Popen
-from solid import (scad_render, import_scad, import_stl,
-                   translate, rotate)
+from solid2 import (scad_render, import_scad, import_stl,
+                    translate, rotate)
 
 
 
