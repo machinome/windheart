@@ -7,7 +7,6 @@ import importlib
 import pyinotify
 import inspect
 
-
 class EventHandler(pyinotify.ProcessEvent):
     def __init__(self, class_path, instance):
         super().__init__()
@@ -31,13 +30,14 @@ class EventHandler(pyinotify.ProcessEvent):
 
     def process_default(self, event):
         if event.pathname.endswith('.py') and event.maskname == 'IN_CLOSE_WRITE':
-            self._index_modules()
             try:
                 module = self.module_index[event.pathname]
                 importlib.reload(module)
                 print(f'{event.pathname} reloaded')
             except KeyError:
                 return
+
+            self._index_modules()
 
             try:
                 self.instance = instantiate_class(self.class_path)
@@ -53,9 +53,10 @@ def instantiate_class(class_path):
         importlib.reload(module)
         custom_class = getattr(module, class_name)
         instance = custom_class()
+        instance.render()
         return instance
     except (ImportError, AttributeError) as e:
-        raise ImportError(f"Erro ao importar a classe: {e}")
+        raise e
 
 
 async def watch_directory(directory, class_path, instance):
