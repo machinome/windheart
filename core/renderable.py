@@ -15,11 +15,13 @@ class Renderable:
 
     name = None
 
+    axis = [1, 0, 0]
+
     def __init__(self, *args):
         if self.name is None:
             self.name = self.__class__.__name__.lower()
-        self.parts = []
         self.operations = []
+        self._operations = []
 
         self.src = inspect.getfile(self.__class__)
         self.files = set([self.src])
@@ -31,8 +33,10 @@ class Renderable:
 
         self._make_build_dirs()
 
-    def rotate(self, *argz):
-        self.transform(rotate(*argz))
+    def rotate(self, angle, axis=None):
+        if axis is None:
+            axis = self.axis
+        self.transform(rotate(angle, axis))
 
     def translate(self, *argz):
         self.transform(translate(*argz))
@@ -40,9 +44,14 @@ class Renderable:
     def transform(self, operation):
         self.operations.append(operation)
 
+    def commit_position(self):
+        self._operations = self.operations + self._operations
+        self.operations = []
+
     def assembled(self):
         rendered = self.rendered
-        for operation in self.operations:
+        self.commit_position()
+        for operation in self._operations:
             rendered = operation(rendered)
 
         return rendered
@@ -59,13 +68,16 @@ class Renderable:
     def render(self):
         raise NotImplemented
 
+    def scad_code(self):
+        return scad_render(self.model)
+
     def generate_scad(self):
         self.rendered = self.model
         if self._up_to_date(self.scad_file):
             return
         sys.stdout.write(f"Building {self.scad_file}... ")
         sys.stdout.flush()
-        scad_code = scad_render(self.model)
+        scad_code = self.scad_code()
         open(self.scad_file, 'w').write(scad_code)
         self._sync_mtime(self.scad_file)
         print("done")

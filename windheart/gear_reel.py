@@ -9,6 +9,9 @@ from core.piece import Piece
 
 class GearReel(Piece):
     dev = False
+
+    axis = [0, 0, 1]
+
     def __init__(self,
                  central_angle=0,
                  peripheral_angle=0,
@@ -56,7 +59,6 @@ class GearReel(Piece):
         spinning in same angular speed of it, in a single piece shaped as a a reel.
         Each peripheral gear is connected to the peripheral gear of the opposite reel,
         driving and being driven by it, while driving a pitman arm."""
-
         return Getriebe.pfeilrad(
             modul=self.peripheral_modul,
             zahnzahl=p.peripheral_teeth,
