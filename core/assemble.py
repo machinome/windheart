@@ -11,11 +11,6 @@ class Assemble(Renderable):
         pass
 
     def render(self):
-        self.model = self.assembled()
-        self.update_mtime()
-        self.generate_scad()
-
-    def assembled(self):
         self.parts = []
         self.assemble()
         for part in self.parts:
@@ -27,7 +22,10 @@ class Assemble(Renderable):
             assembled = part.assembled()
             assembled_parts.append(assembled)
 
-        return union()(assembled_parts)
+        self.model = union()(assembled_parts)
+
+        self.update_mtime()
+        self.generate_scad()
 
     def attach(self, part, *operations):
         part.render()

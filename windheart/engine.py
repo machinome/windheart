@@ -1,6 +1,7 @@
 from core.assemble import Assemble
 from windheart.worm import Worm
 from windheart.gear_reel import GearReel
+from windheart.pump import Pump
 import parameters as p
 
 
@@ -20,9 +21,16 @@ class Engine(Assemble):
         self.l_reel.translate([-self.l_reel.radius, 0, 0])
         self.r_reel.translate([self.r_reel.radius, 0, 0])
 
+        self.pump = Pump()
+
+        self.pump.rotate(-90, [1, 0, 0])
+        self.pump.translate([0, 100, 0])
+
         self.attach(self.worm)
         self.attach(self.l_reel)
         self.attach(self.r_reel)
+
+        self.attach(self.pump)
 
     def animate(self, t):
         rotation = t * 360
