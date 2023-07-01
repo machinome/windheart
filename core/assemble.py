@@ -1,35 +1,26 @@
 import inspect
-from solid2 import union, get_animation_time
+from solid2 import union, get_animation_time, import_scad
 from core.renderable import Renderable
 
 class Assemble(Renderable):
 
-    def assemble(self):
+    def assemble(self, t=0):
         raise NotImplemented
 
-    def animate(self, t):
-        pass
-
     def render(self):
-        self.parts = []
-        self.assemble()
-        for part in self.parts:
-            part.commit_position()
-        self.animate(get_animation_time())
-        assembled_parts = []
-        for part in self.parts:
-            part.render()
-            assembled = part.assembled()
-            assembled_parts.append(assembled)
+        t = get_animation_time()
 
-        self.model = union()(assembled_parts)
+        self.model = union()([
+            self._assemble_part(part)
+            for part in self.assemble(t)
+        ])
 
-        self.update_mtime()
         self.generate_scad()
 
-    def attach(self, part, *operations):
-        part.render()
-        for operation in operations:
-            part.transform(operation)
-        self.parts.append(part)
+    def _assemble_part(self, part):
         self.files.update(part.files)
+        return part.assembled()
+
+    def generate_stl(self, on_finish=None):
+        for part in self.assemble(0):
+            part.generate_stl(on_finish)

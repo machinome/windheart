@@ -8,7 +8,6 @@ from core.piece import Piece
 
 
 class GearReel(Piece):
-    dev = False
 
     axis = [0, 0, 1]
 
@@ -91,6 +90,10 @@ class GearReel(Piece):
         """A single piece, containing one central gear, two peripheral gears and two half reels.
         It's driven by the worm and drives two pitman arms, synchronized with the opposite reel.
         """
+        y_shift = 0
+        if self.peripheral_teeth_angle > 0:
+            y_shift = -p.rod_diameter / 2
+
         return (
             difference()(
                 union()(
@@ -115,7 +118,7 @@ class GearReel(Piece):
                 ),
 
                 translate([p.pitman_radius * cos(self.central_angle),
-                           p.pitman_radius * sin(self.central_angle),
+                           p.pitman_radius * sin(self.central_angle) + y_shift,
                            -p.vertical_distance - p.peripheral_gear_height - 20])(
                                cylinder(r=p.rod_diameter/2,
                                         h=2 * p.vertical_distance + 2 * p.peripheral_gear_height + 40)

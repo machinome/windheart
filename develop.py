@@ -2,102 +2,80 @@
 import os
 import sys
 import argparse
+import time
 import asyncio
 import importlib
 import pyinotify
 import inspect
+from multiprocessing import Process
+from subprocess import Popen
 
-class EventHandler(pyinotify.ProcessEvent):
-    def __init__(self, class_path, instance):
+class Monitor(pyinotify.ProcessEvent):
+    """Monitors .py files and generate STLs, and exit on any change"""
+    def __init__(self, instance):
         super().__init__()
-        self.class_path = class_path
-        self.instance = instance
-        self.nmodules = 0
-        self.module_index = {}
-        self._index_modules()
 
-    def _index_modules(self):
-        if len(sys.modules) == self.nmodules:
-            return
-        for name in sys.modules:
-            module = sys.modules[name]
-            try:
-                path = inspect.getfile(module)
-                self.module_index[path] = module
-            except TypeError:
-                continue
-        self.nmodules = len(sys.modules)
+        wm = pyinotify.WatchManager()
+        loop = asyncio.get_event_loop()
+        pyinotify.AsyncioNotifier(wm, loop, default_proc_fun=self)
+
+        instance.render()
+        print("Rendered!")
+        mask = pyinotify.IN_CLOSE_WRITE
+
+        for path in instance.files:
+            print(f'watching {path}')
+            wm.add_watch(path, mask)
+
+        instance.generate_stl(lambda: sys.exit(0))
 
     def process_default(self, event):
-        if event.pathname.endswith('.py') and event.maskname == 'IN_CLOSE_WRITE':
-            try:
-                module = self.module_index[event.pathname]
-                importlib.reload(module)
-                print(f'{event.pathname} reloaded')
-            except KeyError:
-                return
-
-            self._index_modules()
-
-            try:
-                self.instance = instantiate_class(self.class_path)
-                print(f"{self.instance.__class__.__name__} reloaded")
-            except (ImportError, AttributeError) as e:
-                print(f"Erro ao reinstantiar a classe: {e}")
+        if not event.maskname == 'IN_CLOSE_WRITE':
+            return
+        print(f'{event.pathname} changed, reloading')
+        sys.exit(0)
 
 
 def instantiate_class(class_path):
     try:
         module_name, class_name = class_path.rsplit(".", 1)
         module = importlib.import_module(module_name)
-        importlib.reload(module)
         custom_class = getattr(module, class_name)
-        instance = custom_class()
-        instance.render()
-        return instance
+        return custom_class()
     except (ImportError, AttributeError) as e:
         raise e
 
 
-async def watch_directory(directory, class_path, instance):
-    wm = pyinotify.WatchManager()
-    loop = asyncio.get_event_loop()
-
-    handler = EventHandler(class_path, instance)
-    notifier = pyinotify.AsyncioNotifier(wm, loop, default_proc_fun=handler)
-
-    mask = pyinotify.IN_CLOSE_WRITE
-    wdd = wm.add_watch(directory, mask, rec=True)
-
-    for base in instance.__class__.__bases__:
-        path = inspect.getfile(base)
-        directory = os.path.dirname(path)
-        wm.add_watch(directory, mask, rec=True)
-
-    while True:
-        await asyncio.sleep(1)
+async def start_watch(class_path):
+    instance = instantiate_class(class_path)
+    Monitor(instance)
+    try:
+        while True:
+            await asyncio.sleep(1)
+    except KeyboartInterrupt:
+        sys.exit(0)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description='Monitora o código fonte de uma classe Python e reinstantia o objeto se houver alterações.')
-    parser.add_argument('class_path', type=str, help='Caminho da classe Python (formato: modulo.arquivo.Classe)')
+    parser = argparse.ArgumentParser(description='Renders solid models into optimized scads and updates on changes')
+    parser.add_argument('class_path', type=str, help='The qualifier for the class of the renderable')
     args = parser.parse_args()
 
     class_path = args.class_path
 
-    try:
+    def openscad():
         instance = instantiate_class(class_path)
-        directory_to_watch = os.path.dirname(instance.src)
-
-        from subprocess import Popen
         Popen(['openscad', instance.scad_file])
-        loop = asyncio.get_event_loop()
-        try:
-            loop.run_until_complete(watch_directory(directory_to_watch, class_path, instance))
-        except KeyboardInterrupt:
-            pass
-        finally:
-            loop.close()
 
-    except ImportError as e:
-        print(f"Erro ao instanciar a classe: {e}")
+    def monitor():
+        time.sleep(0.5)  # avoid racing openscad()
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(start_watch(class_path))
+
+    scad_proc = Process(target=openscad)
+    scad_proc.start()
+
+    while True:
+        p = Process(target=monitor)
+        p.start()
+        p.join()

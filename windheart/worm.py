@@ -10,7 +10,8 @@ parity_modifier = 1 if int(p.threads) % 2 else 0.5
 
 class Worm(Piece):
     """The worm gear, connected to the helixes to drive the whole engine"""
-    dev = False
+
+    axis = [0, 1, 0]
 
     def shape(self):
         return union()(
@@ -31,9 +32,3 @@ class Worm(Piece):
                 )
             )
         )
-
-    def rotated(self, rotation):
-        return rotate(
-            -rotation * p.central_teeth / p.threads,
-            [0, 1, 0],
-        )(self.model)

@@ -254,14 +254,6 @@ def windmill(_time=0):
     rotation = _time * 360
     return union()(
         engine(rotation),
-        chassi.chassi(
-            gear_distance = d,
-            gear_radius = central_teeth * modul / 2,
-            gear_height = central_gear_height,
-            rod_diameter = rod_diameter,
-            thickness = case_thickness,
-            clearance = modul / 2
-        ),
     )
 
 scad_code = scad_render_animated(
