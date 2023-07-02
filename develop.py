@@ -49,11 +49,8 @@ def instantiate_class(class_path):
 async def start_watch(class_path):
     instance = instantiate_class(class_path)
     Monitor(instance)
-    try:
-        while True:
-            await asyncio.sleep(1)
-    except KeyboartInterrupt:
-        sys.exit(0)
+    while True:
+        await asyncio.sleep(1)
 
 
 if __name__ == "__main__":
@@ -70,12 +67,23 @@ if __name__ == "__main__":
     def monitor():
         time.sleep(0.5)  # avoid racing openscad()
         loop = asyncio.get_event_loop()
-        loop.run_until_complete(start_watch(class_path))
+        try:
+            loop.run_until_complete(start_watch(class_path))
+        except KeyboardInterrupt:
+            sys.exit(-2)
+
 
     scad_proc = Process(target=openscad)
     scad_proc.start()
 
-    while True:
+    exit_code = 0
+    while exit_code >= 0:
         p = Process(target=monitor)
         p.start()
-        p.join()
+        try:
+            p.join()
+        except KeyboardInterrupt:
+            exit_code = -1
+
+
+    print(f"Exiting ({exit_code})...")
