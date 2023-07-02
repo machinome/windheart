@@ -10,9 +10,13 @@ class Assemble(Renderable):
     def render(self):
         t = get_animation_time()
 
+        try:
+            self.parts = self.assemble(t)
+        except TypeError:
+            self.parts = self.assemble()
         self.model = union()([
             self._assemble_part(part)
-            for part in self.assemble(t)
+            for part in self.parts
         ])
 
         self.generate_scad()
