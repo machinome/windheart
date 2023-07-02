@@ -3,7 +3,7 @@ from math_degree import cos
 from solid2 import translate, rotate, union, difference, cylinder
 import parameters as p
 from scad_dependencies import Getriebe
-from core.piece import Piece
+from solid_framework.piece import Piece
 
 teeth_space = p.modul * pi / cos(p.central_helix_angle);
 parity_modifier = 1 if int(p.threads) % 2 else 0.5

@@ -1,4 +1,4 @@
-from core.renderable import Renderable
+from solid_framework.renderable import Renderable
 from solid2 import rotate, translate
 
 

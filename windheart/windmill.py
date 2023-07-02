@@ -1,5 +1,5 @@
 from solid2 import cylinder
-from core.assemble import Assemble
+from solid_framework.assemble import Assemble
 from windheart import Engine, Pump, Chassi
 import parameters as p
 

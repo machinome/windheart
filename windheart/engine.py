@@ -1,6 +1,6 @@
 from solid2 import cylinder
-from core.wrapped_scad import cos, sin, asin
-from core.assemble import Assemble
+from solid_framework.wrapped_scad import cos, sin, asin
+from solid_framework.assemble import Assemble
 from windheart import Worm, GearReel, PitmanHolder, PitmanArm
 import parameters as p
 

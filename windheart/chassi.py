@@ -1,7 +1,7 @@
 from solid2 import (difference, translate, union, rotate,
                     cylinder, cube)
 from math_degree import sin
-from core.piece import Piece
+from solid_framework.piece import Piece
 import parameters as p
 
 

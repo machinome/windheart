@@ -1,5 +1,5 @@
 from solid2 import cylinder
-from core.piece import Piece
+from solid_framework.piece import Piece
 import parameters as p
 
 class PitmanHolder(Piece):

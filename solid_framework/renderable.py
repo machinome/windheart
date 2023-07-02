@@ -66,36 +66,24 @@ class Renderable:
     def render(self):
         raise NotImplemented
 
+    @property
     def scad_code(self):
         return scad_render(self.model)
 
     def generate_scad(self):
-        scad_code = self.scad_code()
-        open(self.scad_file, 'w').write(scad_code)
+        open(self.scad_file, 'w').write(self.scad_code)
 
-    def generate_stl(self, on_finish=None):
+    def generate_stl(self):
         if self._up_to_date(self.stl_file) or self.dev:
             return
-        sys.stdout.write(f"Building {self.stl_file}... ")
-        sys.stdout.flush()
         proc = Popen(['openscad', self.scad_file, '-o', self.stl_file])
-        proc.communicate()
-        proc.wait()
-        time.sleep(1)
-        proc.terminate()
-        self._sync_mtime(self.stl_file)
-        print("done, reloading")
-        if on_finish:
-            on_finish()
+        raise StlRenderStart(proc, self.stl_file, self.mtime)
 
     def _up_to_date(self, path):
         return (
             os.path.exists(path) and
             os.path.getmtime(path) == self.mtime
         )
-
-    def _sync_mtime(self, path):
-        os.utime(path, (time.time(), self.mtime))
 
     def _make_build_dirs(self):
         paths = [
@@ -115,3 +103,12 @@ class Renderable:
             file_type,
             f'{name}.{file_type}',
         )
+
+
+class StlRenderStart(BaseException):
+
+    def __init__(self, proc, stl_file, mtime):
+        super().__init__()
+        self.proc = proc
+        self.stl_file = stl_file
+        self.mtime = mtime

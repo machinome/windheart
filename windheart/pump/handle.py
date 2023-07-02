@@ -1,5 +1,5 @@
 from solid2 import translate, cylinder, union, rotate
-from core.piece import Piece
+from solid_framework.piece import Piece
 from windheart.pump import parameters as p
 
 

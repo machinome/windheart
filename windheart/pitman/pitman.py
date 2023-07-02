@@ -1,4 +1,4 @@
-from core.assemble import Assemble
+from solid_framework.assemble import Assemble
 from windheart.pitman.arm import PitmanArm
 from windheart.pitman.holder import PitmanHolder
 

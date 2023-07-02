@@ -1,4 +1,4 @@
-from core.assemble import Assemble
+from solid_framework.assemble import Assemble
 from windheart.pump.body import PumpBody
 from windheart.pump.handle import PumpHandle
 from windheart.pump import parameters as p

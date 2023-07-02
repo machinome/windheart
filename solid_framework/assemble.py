@@ -1,6 +1,6 @@
 import inspect
 from solid2 import union, get_animation_time, import_scad
-from core.renderable import Renderable
+from solid_framework.renderable import Renderable
 
 class Assemble(Renderable):
 
@@ -25,6 +25,6 @@ class Assemble(Renderable):
         self.files.update(part.files)
         return part.assembled()
 
-    def generate_stl(self, on_finish=None):
+    def generate_stl(self):
         for part in self.assemble(0):
-            part.generate_stl(on_finish)
+            part.generate_stl()

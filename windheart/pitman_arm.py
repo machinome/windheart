@@ -3,7 +3,7 @@ from solid2 import (import_scad,
                    union, difference,
                    cube, cylinder)
 from parameters import pitman_length as length
-from core.piece import Piece
+from solid_framework.piece import Piece
 
 ISOThread = import_scad('ISOThread.scad')
 

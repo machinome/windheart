@@ -4,7 +4,7 @@ from solid2 import (translate, rotate, union, difference, cylinder,
                     rotate_extrude, circle, square)
 from scad_dependencies import Getriebe
 import parameters as p
-from core.piece import Piece
+from solid_framework.piece import Piece
 
 
 class GearReel(Piece):
