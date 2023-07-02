@@ -1,6 +1,6 @@
 from solid2 import cylinder
 from core.assemble import Assemble
-from windheart import Engine, Pump
+from windheart import Engine, Pump, Chassi
 import parameters as p
 
 
@@ -17,7 +17,10 @@ class Windmill(Assemble):
         course = engine.get_course(t)
         pump.set_course(course + p.pump_initial_course)
 
+        chassi = Chassi()
+
         return [
             engine,
             pump,
+            chassi,
         ]

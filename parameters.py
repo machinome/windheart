@@ -31,6 +31,11 @@ pump_min_length = 205.5
 
 # Case
 case_thickness = 3
+bearing_height = 7;
+bearing_radius = 11;
+tolerance = 0.4;
+
+
 
 # Animation
 animation_steps = 360
