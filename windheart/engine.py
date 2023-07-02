@@ -5,7 +5,36 @@ from windheart import Worm, GearReel, PitmanHolder, PitmanArm
 import parameters as p
 
 
+def get_rotation(t):
+    return t * 360
+
+
+def pitman_position(rotation):
+    reel_radius = GearReel().radius
+    x = p.pitman_radius * cos(rotation) - reel_radius
+    y = p.pitman_radius * sin(rotation)
+
+    z = p.vertical_distance + p.peripheral_gear_height + p.pitman_distance
+    angle = asin(x / p.pitman_length)
+
+    return x, y, z, angle
+
+
 class Engine(Assemble):
+
+    def get_course(self, t):
+        """The straight linear course at the end of the pitman arm
+        course is 0 on θ = 270
+        course is max on θ = 90
+        """
+        rotation = get_rotation(t)
+        _, bottom_y, _, bottom_angle = pitman_position(270)
+        _, y, _, angle = pitman_position(rotation)
+
+        bottom = bottom_y + p.pitman_length * cos(bottom_angle)
+        current = y + p.pitman_length * cos(angle)
+
+        return current - bottom
 
     def assemble(self, t):
 
@@ -28,15 +57,12 @@ class Engine(Assemble):
         l_holder = PitmanHolder()
         r_holder = PitmanHolder()
 
-        rotation = t * 360
+        rotation = get_rotation(t)
 
         reel_radius = l_reel.radius
 
         # Pitman transformations
-        x = p.pitman_radius * cos(rotation) - reel_radius
-        y = p.pitman_radius * sin(rotation)
-        z = p.vertical_distance + p.peripheral_gear_height + p.pitman_distance
-        angle = asin(x / p.pitman_length)
+        x, y, z, angle = pitman_position(rotation)
 
         # All rotations
         worm.rotate(-rotation * p.central_teeth / p.threads)

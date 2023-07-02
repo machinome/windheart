@@ -4,6 +4,7 @@ central_teeth = 40
 pitman_radius = 50
 pitman_length = 400
 pump_distance = 120
+pump_initial_course = 10
 
 # Just a reasonable number, modul will be calculated to fit
 peripheral_teeth = 60
