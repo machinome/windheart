@@ -88,14 +88,17 @@ class Engine(Assemble):
         l_holder.translate([x, y, -z])
         r_holder.translate([-x, y, -z])
 
-        return [
-            worm,
+        left = [
             l_reel,
-            r_reel,
             tl_pitman,
             bl_pitman,
+            l_holder,
+        ]
+        right = [
+            r_reel,
             tr_pitman,
             br_pitman,
-            l_holder,
             r_holder,
         ]
+
+        return [ worm ] + left + right

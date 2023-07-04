@@ -14,21 +14,27 @@ class Worm(Piece):
     axis = [0, 1, 0]
 
     def shape(self):
-        return union()(
+        worm = Getriebe.schnecke(p.modul, p.threads, p.worm_length, p.rod_diameter, p.central_pressure_angle, p.central_helix_angle)
+
+        neck = cylinder(r=p.rod_diameter + p.case_thickness, h=p.worm_holder_length)
+        hole = cylinder(r=p.rod_diameter / 2, h=p.worm_holder_length)
+
+        neck -= hole
+
+        worm = (
             translate([0, (ceil(p.worm_length / (2 * teeth_space)) - parity_modifier) * teeth_space, 0])(
                 rotate([90, 180 / p.threads, 0])(
-                    Getriebe.schnecke(p.modul, p.threads, p.worm_length, p.rod_diameter, p.central_pressure_angle, p.central_helix_angle),
-                )
-            ),
-
-            translate([0, p.worm_length / 2 + 10 - 1, 0])(
-                rotate(90, [1, 0, 0])(
-                    difference()(
-                        cylinder(r=p.rod_diameter + p.case_thickness, h=p.worm_holder_length),
-                        translate([0, 0, -1])(
-                            cylinder(r=p.rod_diameter / 2, h=45)
-                        ),
-                    )
+                    worm
                 )
             )
         )
+
+        neck = (
+            translate([0, p.worm_length / 2 + 10 - 1, 0])(
+                rotate(90, [1, 0, 0])(
+                    neck
+                )
+            )
+        )
+
+        return worm + neck
