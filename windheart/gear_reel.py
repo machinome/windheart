@@ -1,5 +1,5 @@
 from math import pi
-from math_degree import sin, cos
+from solid_framework.wrapped_scad import sin, cos
 from solid2 import (translate, rotate, union, difference, cylinder,
                     rotate_extrude, circle, square)
 from scad_dependencies import Getriebe

@@ -1,5 +1,5 @@
-from math import pi, ceil
-from math_degree import cos
+from math import pi
+from solid_framework.wrapped_scad import cos, ceil
 from solid2 import translate, rotate, union, difference, cylinder
 import parameters as p
 from scad_dependencies import Getriebe

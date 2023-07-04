@@ -1,6 +1,6 @@
 from solid2 import (difference, translate, union, rotate,
                     cylinder, cube)
-from math_degree import sin
+from solid_framework.wrapped_scad import sin
 from solid_framework.piece import Piece
 import parameters as p
 
