@@ -5,7 +5,7 @@ from solid_framework.renderable import Renderable
 class Assemble(Renderable):
 
     def assemble(self, t=0):
-        raise NotImplemented
+        raise NotImplementedError
 
     def render(self):
         t = get_animation_time()

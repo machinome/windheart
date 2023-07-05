@@ -64,7 +64,7 @@ class Renderable:
         return self.model
 
     def render(self):
-        raise NotImplemented
+        raise NotImplementedError
 
     @property
     def scad_code(self):
