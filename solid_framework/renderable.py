@@ -35,13 +35,14 @@ class Renderable:
     def rotate(self, angle, axis=None):
         if axis is None:
             axis = self.axis
-        self.transform(rotate(angle, axis))
+        return self.transform(rotate(angle, axis))
 
     def translate(self, *argz):
-        self.transform(translate(*argz))
+        return self.transform(translate(*argz))
 
     def transform(self, operation):
         self.operations.append(operation)
+        return self
 
     def assembled(self):
         self.render()
