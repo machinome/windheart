@@ -1,11 +1,12 @@
 import os
 import sys
 import time
+import inspect
 import asyncio
 import argparse
-import importlib
 import pyinotify
-from solid_framework.renderable import StlRenderStart
+from importlib import import_module
+from solid_framework.renderable import Renderable, StlRenderStart
 from multiprocessing import Process
 from subprocess import Popen
 
@@ -54,38 +55,46 @@ class Monitor(pyinotify.ProcessEvent):
         sys.exit(0)
 
 
-def instantiate_class(class_path):
-    try:
-        module_name, class_name = class_path.rsplit(".", 1)
-        module = importlib.import_module(module_name)
-        custom_class = getattr(module, class_name)
-        return custom_class()
-    except (ImportError, AttributeError) as e:
-        raise e
+
+def instantiate_path(path):
+    if not path.endswith('.py'):
+        raise Exception("Can only load .py files")
+
+    path = os.path.realpath(path)
+    relative_path = os.path.relpath(path)
+    module_name = relative_path.replace('/', '.')[:-3]
+
+    module = import_module(module_name)
+
+    for name, klass in module.__dict__.items():
+        if isinstance(klass, type) and issubclass(klass, Renderable) \
+           and inspect.getfile(klass) == path:
+            return klass()
 
 
-async def start_watch(class_path):
-    instance = instantiate_class(class_path)
+async def start_watch(path):
+    instance = instantiate_path(path)
     Monitor(instance)
     while True:
         await asyncio.sleep(1)
 
+
 def manage():
     parser = argparse.ArgumentParser(description='Renders solid models into optimized scads and updates on changes')
-    parser.add_argument('class_path', type=str, help='The qualifier for the class of the renderable')
+    parser.add_argument('path', type=str, help='Path of the python source file for a renderable to work on')
     args = parser.parse_args()
 
-    class_path = args.class_path
+    path = args.path
 
     def openscad():
-        instance = instantiate_class(class_path)
+        instance = instantiate_path(path)
         Popen(['openscad', instance.scad_file])
 
     def monitor():
         time.sleep(0.5)  # avoid racing openscad()
         loop = asyncio.get_event_loop()
         try:
-            loop.run_until_complete(start_watch(class_path))
+            loop.run_until_complete(start_watch(path))
         except KeyboardInterrupt:
             sys.exit(-2)
 
