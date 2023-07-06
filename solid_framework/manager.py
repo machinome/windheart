@@ -11,11 +11,21 @@ from multiprocessing import Process
 from subprocess import Popen
 
 
+OPENSCAD_PID = ".openscad.pid"
+
+def bye(code=0, terminate_scad=False):
+    if terminate_scad:
+        pid = open(OPENSCAD_PID).read()
+        os.kill(int(pid), 15)
+        os.remove(OPENSCAD_PID)
+    sys.exit(code)
+
 class Monitor(pyinotify.ProcessEvent):
     """Monitors .py files and generate STLs, and exit on any change"""
-    def __init__(self, instance):
+    def __init__(self, instance, debug):
         super().__init__()
         self.instance = instance
+        self.debug = debug
 
         wm = pyinotify.WatchManager()
         loop = asyncio.get_event_loop()
@@ -43,7 +53,7 @@ class Monitor(pyinotify.ProcessEvent):
                 await asyncio.sleep(0.2)
             os.utime(job.stl_file, (time.time(), job.mtime))
             print("done, reloading")
-            sys.exit(0)
+            bye(0, self.debug)
         except Exception as e:
             import traceback
             traceback.print_exc()
@@ -52,7 +62,7 @@ class Monitor(pyinotify.ProcessEvent):
         if not event.maskname == 'IN_CLOSE_WRITE':
             return
         print(f'{event.pathname} changed, reloading')
-        sys.exit(0)
+        bye(0, self.debug)
 
 
 
@@ -72,34 +82,44 @@ def instantiate_path(path):
             return klass()
 
 
-async def start_watch(path):
+async def start_watch(path, debug):
     instance = instantiate_path(path)
-    Monitor(instance)
+    Monitor(instance, debug)
     while True:
         await asyncio.sleep(1)
 
 
 def manage():
     parser = argparse.ArgumentParser(description='Renders solid models into optimized scads and updates on changes')
-    parser.add_argument('path', type=str, help='Path of the python source file for a renderable to work on')
+
+    parser.add_argument('path', type=str,
+                        help='Path of the python source file for a Renderable to work on')
+
+    parser.add_argument('-d', '--debug', action='store_true',
+                        help='Debug mode supports breakpoints, but reload is not automatic')
     args = parser.parse_args()
 
-    path = args.path
-
     def openscad():
-        instance = instantiate_path(path)
-        Popen(['openscad', instance.scad_file])
+        instance = instantiate_path(args.path)
+        proc = Popen(['openscad', instance.scad_file])
+        if args.debug:
+            open(OPENSCAD_PID, 'w').write(f'{proc.pid}')
 
-    def monitor():
+
+    def monitor(debug=False):
         time.sleep(0.5)  # avoid racing openscad()
         loop = asyncio.get_event_loop()
         try:
-            loop.run_until_complete(start_watch(path))
+            loop.run_until_complete(start_watch(args.path, debug))
+
         except KeyboardInterrupt:
-            sys.exit(-2)
+            bye(-2)
 
     scad_proc = Process(target=openscad)
     scad_proc.start()
+
+    if args.debug:
+        monitor(True)
 
     exit_code = 0
     while exit_code >= 0:
@@ -108,7 +128,7 @@ def manage():
         try:
             p.join()
         except KeyboardInterrupt:
-            exit_code = -1
+            bye(-1)
 
 
     print(f"Exiting...")
