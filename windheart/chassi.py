@@ -1,11 +1,11 @@
 from solid2 import (difference, translate, union, rotate,
                     cylinder, cube)
 from solid_framework.wrapped_scad import sin
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 import parameters as p
 
 
-class Chassi(Piece):
+class Chassi(Node):
 
     def __init__(self):
         self.distance = (p.modul * p.central_teeth / 2 +
@@ -79,7 +79,7 @@ class Chassi(Piece):
         return holder + rotate(180, [1, 0, 0])(holder)
 
 
-    def shape(self):
+    def render(self):
         case = self.gear_belt() + self.bearing_holders()
 
         rod = translate(

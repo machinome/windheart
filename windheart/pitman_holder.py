@@ -1,9 +1,9 @@
 from solid2 import cylinder
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 import parameters as p
 
-class PitmanHolder(Piece):
+class PitmanHolder(Node):
 
-    def shape(self):
+    def render(self):
         height = p.vertical_distance + p.peripheral_gear_height + p.pitman_distance
         return cylinder(r=p.rod_diameter / 2, h=2 *height)

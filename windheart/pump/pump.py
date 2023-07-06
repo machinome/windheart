@@ -1,10 +1,10 @@
-from solid_framework.assemble import Assemble
+from solid_framework.node import Node
 from windheart.pump.body import PumpBody
 from windheart.pump.handle import PumpHandle
 from windheart.pump import parameters as p
 
 
-class Pump(Assemble):
+class Pump(Node):
 
     def __init__(self):
         self.body = PumpBody()
@@ -16,7 +16,7 @@ class Pump(Assemble):
         course = course
         self.handle.translate([0, 0, course])
 
-    def assemble(self, t):
+    def render(self):
         return [
             self.body,
             self.handle

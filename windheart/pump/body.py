@@ -1,10 +1,10 @@
 from solid2 import translate, cylinder, union
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 from windheart.pump import parameters as p
 
-class PumpBody(Piece):
+class PumpBody(Node):
 
-    def shape(self):
+    def render(self):
         return union()(
             # body
             translate([0, 0, p.end_length])(

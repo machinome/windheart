@@ -1,11 +1,11 @@
 from solid2 import translate, cylinder, union, rotate
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 from windheart.pump import parameters as p
 
 
-class PumpHandle(Piece):
+class PumpHandle(Node):
 
-    def shape(self):
+    def render(self):
         return union()(
             # pump rod
             translate([0, 0, -p.max_course])(

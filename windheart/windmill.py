@@ -1,12 +1,12 @@
 from solid2 import cylinder
-from solid_framework.assemble import Assemble
+from solid_framework.node import Node
 from windheart import Engine, Pump, Chassi
 import parameters as p
 
 
-class Windmill(Assemble):
+class Windmill(Node):
 
-    def assemble(self, t):
+    def render(self):
 
         engine = Engine()
         pump = Pump()
@@ -14,7 +14,7 @@ class Windmill(Assemble):
         pump.rotate(-90)
         pump.translate([0, p.pump_distance, 0])
 
-        course = engine.get_course(t)
+        course = engine.get_course()
         pump.set_course(course + p.pump_initial_course)
 
         chassi = Chassi()
@@ -22,5 +22,5 @@ class Windmill(Assemble):
         return [
             engine,
             pump,
-            chassi,
+            #chassi,
         ]

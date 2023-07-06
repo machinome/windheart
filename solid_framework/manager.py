@@ -6,12 +6,13 @@ import asyncio
 import argparse
 import pyinotify
 from importlib import import_module
-from solid_framework.renderable import Renderable, StlRenderStart
+from solid_framework.node import Node, StlRenderStart
 from multiprocessing import Process
 from subprocess import Popen
 
 
 OPENSCAD_PID = ".openscad.pid"
+
 
 def bye(code=0, terminate_scad=False):
     if terminate_scad:
@@ -19,6 +20,7 @@ def bye(code=0, terminate_scad=False):
         os.kill(int(pid), 15)
         os.remove(OPENSCAD_PID)
     sys.exit(code)
+
 
 class Monitor(pyinotify.ProcessEvent):
     """Monitors .py files and generate STLs, and exit on any change"""
@@ -31,7 +33,7 @@ class Monitor(pyinotify.ProcessEvent):
         loop = asyncio.get_event_loop()
         pyinotify.AsyncioNotifier(wm, loop, default_proc_fun=self)
 
-        instance.render()
+        instance.assemble()
         print("Rendered!")
         mask = pyinotify.IN_CLOSE_WRITE
 
@@ -43,7 +45,7 @@ class Monitor(pyinotify.ProcessEvent):
 
     async def generate_stl(self):
         try:
-            self.instance.generate_stl()
+            self.instance.trigger_stl()
             self.stl_task = None
             print("All STLs built!")
         except StlRenderStart as job:
@@ -51,7 +53,7 @@ class Monitor(pyinotify.ProcessEvent):
             sys.stdout.flush()
             while job.proc.poll() is None:
                 await asyncio.sleep(0.2)
-            os.utime(job.stl_file, (time.time(), job.mtime))
+            job.finish()
             print("done, reloading")
             bye(0, self.debug)
         except Exception as e:
@@ -77,7 +79,7 @@ def instantiate_path(path):
     module = import_module(module_name)
 
     for name, klass in module.__dict__.items():
-        if isinstance(klass, type) and issubclass(klass, Renderable) \
+        if isinstance(klass, type) and issubclass(klass, Node) \
            and inspect.getfile(klass) == path:
             return klass()
 

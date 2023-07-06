@@ -4,10 +4,10 @@ from solid2 import (translate, rotate, union, difference, cylinder,
                     rotate_extrude, circle, square)
 from scad_dependencies import Getriebe
 import parameters as p
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 
 
-class GearReel(Piece):
+class GearReel(Node):
 
     axis = [0, 0, 1]
 
@@ -86,7 +86,7 @@ class GearReel(Piece):
         )
 
 
-    def shape(self):
+    def render(self):
         """A single piece, containing one central gear, two peripheral gears and two half reels.
         It's driven by the worm and drives two pitman arms, synchronized with the opposite reel.
         """

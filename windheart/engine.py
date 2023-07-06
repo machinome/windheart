@@ -1,12 +1,9 @@
 from solid2 import cylinder
 from solid_framework.wrapped_scad import cos, sin, asin
-from solid_framework.assemble import Assemble
+from solid_framework.node import Node
 from windheart import Worm, GearReel, PitmanHolder, PitmanArm
 import parameters as p
 
-
-def get_rotation(t):
-    return t * 360
 
 
 def pitman_position(rotation):
@@ -20,23 +17,26 @@ def pitman_position(rotation):
     return x, y, z, angle
 
 
-class Engine(Assemble):
+class Engine(Node):
 
-    def get_course(self, t):
+    @property
+    def rotation(self):
+        return self.time * 360
+
+    def get_course(self):
         """The straight linear course at the end of the pitman arm
         course is 0 on θ = 270
         course is max on θ = 90
         """
-        rotation = get_rotation(t)
         _, bottom_y, _, bottom_angle = pitman_position(270)
-        _, y, _, angle = pitman_position(rotation)
+        _, y, _, angle = pitman_position(self.rotation)
 
         bottom = bottom_y + p.pitman_length * cos(bottom_angle)
         current = y + p.pitman_length * cos(angle)
 
         return current - bottom
 
-    def assemble(self, t):
+    def render(self):
 
         worm = Worm()
 
@@ -57,7 +57,7 @@ class Engine(Assemble):
         l_holder = PitmanHolder()
         r_holder = PitmanHolder()
 
-        rotation = get_rotation(t)
+        rotation = self.rotation
 
         reel_radius = l_reel.radius
 
@@ -101,4 +101,4 @@ class Engine(Assemble):
             r_holder,
         ]
 
-        return [ worm ] + left + right
+        return [ worm ] + left #+ right

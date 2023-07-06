@@ -3,13 +3,13 @@ from solid2 import (import_scad,
                    union, difference,
                    cube, cylinder)
 from parameters import pitman_length as length
-from solid_framework.piece import Piece
+from solid_framework.node import Node
 
 ISOThread = import_scad('ISOThread.scad')
 
-class PitmanArm(Piece):
+class PitmanArm(Node):
 
-    def shape(self):
+    def render(self):
         shape = union()(
             self.pitman_left(),
             self.pitman_right(),
