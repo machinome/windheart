@@ -1,40 +1,25 @@
-from math import pi
-from solid_framework.wrapped_scad import cos, ceil
-from solid2 import translate, rotate, union, difference, cylinder
-import parameters as p
-from scad_dependencies import Getriebe
-from solid_framework.node import Node
+from solid_node.node import Solid2Node
+from solid2.extensions.bosl2 import gears
 
-teeth_space = p.modul * pi / cos(p.central_helix_angle);
-parity_modifier = 1 if int(p.threads) % 2 else 0.5
 
-class Worm(Node):
-    """The worm gear, connected to the helixes to drive the whole engine"""
+class Worm(Solid2Node):
+    def __init__(self, length, diameter, starts, mod, pressure_angle=20, pitch=5):
+        self.length = length
+        self.diameter = diameter
+        self.starts = starts
+        self.mod = mod
+        self.pressure_angle = pressure_angle
+        self.pitch = pitch
 
-    axis = [0, 1, 0]
+        super().__init__(length, diameter, starts, mod, pressure_angle, pitch)
 
     def render(self):
-        worm = Getriebe.schnecke(p.modul, p.threads, p.worm_length, p.rod_diameter, p.central_pressure_angle, p.central_helix_angle)
 
-        neck = cylinder(r=p.rod_diameter + p.case_thickness, h=p.worm_holder_length)
-        hole = cylinder(r=p.rod_diameter / 2, h=p.worm_holder_length)
-
-        neck -= hole
-
-        worm = (
-            translate([0, (ceil(p.worm_length / (2 * teeth_space)) - parity_modifier) * teeth_space, 0])(
-                rotate([90, 180 / p.threads, 0])(
-                    worm
-                )
-            )
+        return gears.worm(
+            pitch=self.pitch,
+            d=self.diameter,
+            starts=self.starts,
+            mod=self.mod,
+            l=self.length,
+            pressure_angle=self.pressure_angle,
         )
-
-        neck = (
-            translate([0, p.worm_length / 2 + 10 - 1, 0])(
-                rotate(90, [1, 0, 0])(
-                    neck
-                )
-            )
-        )
-
-        return worm + neck
