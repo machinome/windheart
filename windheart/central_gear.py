@@ -4,15 +4,14 @@ from solid2 import cylinder
 
 class CentralGear(Solid2Node):
 
-    def __init__(self, worm, teeth):
+    def __init__(self, worm, teeth, **kwargs):
         self.teeth = teeth
         self.worm = worm
 
         super().__init__(teeth, worm.mod, worm.pressure_angle,
-                         worm.diameter, worm.starts, worm.pitch)
+                         worm.diameter, worm.starts, worm.pitch, **kwargs)
 
     def render(self):
-
         return gears.worm_gear(
             teeth=self.teeth,
             pitch=self.worm.pitch,
