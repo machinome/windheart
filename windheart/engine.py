@@ -7,51 +7,50 @@ TEETH = 30
 
 class Engine(AssemblyNode, TestCaseMixin):
 
-    def render(self):
-        worm = Worm(
+    worm = Worm(
             length=50,
             diameter=60,
-            starts=3,
-            mod=3.0,
-        )
-        worm.rotate(90, [1, 0, 0])
+            starts=3, 
+            mod=3.0, 
+    )
+    
+    
 
-        left_gear = CentralGear(worm, TEETH, name='left_gear')
-        right_gear = CentralGear(worm, TEETH, name='right_gear')
+    left_gear = CentralGear(worm, TEETH, name='left_gear')
+    right_gear = CentralGear(worm, TEETH, name='right_gear')
 
-        gear_radius = right_gear.as_number(right_gear.pitch_radius)
+    def render(self):
+        self.worm.rotate(90, [1, 0, 0])
+
+        gear_radius = self.right_gear.as_number(self.right_gear.pitch_radius)
 
         rotation = 360 * self.time
 
-        worm.rotate(
-            -rotation * left_gear.teeth / worm.starts,
-            [0, 1, 0],
+        self.worm.rotate(
+            -rotation * self.left_gear.teeth / self.worm.starts,
+            [0, 1, 0], 
         )
 
         holder = OpenScadNode('holder.scad')
 
-        left_gear.rotate(-rotation, [0, 0, 1])
+        self.left_gear.rotate(-rotation, [0, 0, 1])
 
-        left_gear.translate([gear_radius, 0, 0])
-        left_gear.translate([worm.diameter/2, 0, 0])
-        left_gear.translate([1.6, 0, 0])
+        self.left_gear.translate([gear_radius, 0, 0])
+        self.left_gear.translate([self.worm.diameter/2, 0, 0])
+        self.left_gear.translate([1.6, 0, 0])
 
-        right_gear.rotate(rotation, [0, 0, 1])
-        right_gear.rotate(-180 / right_gear.teeth, [0, 0, 1])
+        self.right_gear.rotate(rotation, [0, 0, 1])
+        self.right_gear.rotate(-180 / self.right_gear.teeth, [0, 0, 1])
 
-        right_gear.translate([-gear_radius, 0, 0])
-        right_gear.translate([-worm.diameter/2, 0, 0])
-        right_gear.translate([-1.6, 0, 0])
-
-        self.worm = worm
-        self.left_gear = left_gear
-        self.right_gear = right_gear
+        self.right_gear.translate([-gear_radius, 0, 0])
+        self.right_gear.translate([-self.worm.diameter/2, 0, 0])
+        self.right_gear.translate([-1.6, 0, 0])
 
         return [
-            worm,
-            left_gear,
-            right_gear,
-            holder,
+                self.worm,
+                self.left_gear,
+                self.right_gear,
+                #holder,
         ]
 
     @testing_steps(3, end=1 / 2 * TEETH)
