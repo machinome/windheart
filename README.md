@@ -9,7 +9,7 @@ it became [Machinome](https://github.com/machinome/machinome).
 gears are in `gears.py`, the rods in `rods.py`, the pump in `pump.py`, the case
 in `case.py` and every number in `parameters.py`.
 
-With the development version of Machinome, and OpenSCAD:
+With the development version of Machinome, at commit `c607321f`, and OpenSCAD:
 
     machinome develop windmill
     machinome test windmill --mesh
