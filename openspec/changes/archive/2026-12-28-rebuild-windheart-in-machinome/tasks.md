@@ -15,5 +15,5 @@
 - [x] 4.3 Look at the machine with and without its case, moving
 
 ## 5. Close
-- [ ] 5.1 README; export; a run from a clean copy
-- [ ] 5.2 Sync the specs and archive
+- [x] 5.1 README; export; a run from a clean copy
+- [x] 5.2 Sync the specs and archive
