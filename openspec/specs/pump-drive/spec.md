@@ -1,7 +1,7 @@
 # pump-drive Specification
 
 ## Purpose
-How the turning of the reels reaches the pump.
+How the turning of the two reels reaches the pump through the cranks and rods.
 ## Requirements
 ### Requirement: The four rods work one pump
 Two connecting rods on each reel SHALL join their crank to one cross pin at the
