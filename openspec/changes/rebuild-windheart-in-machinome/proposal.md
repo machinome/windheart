@@ -27,7 +27,7 @@ that makes it.
 - `gear-train`: the worm, the two reels it turns in opposite senses, and their
   herringbone gears in mesh.
 - `pump-drive`: the cranks, the four connecting rods and the pump's stroke.
-- `machine-operation`: what turns the machine, and the views that explain it.
+- `machine-operation`: what turns the machine, and how its works are seen.
 
 ### Modified Capabilities
 

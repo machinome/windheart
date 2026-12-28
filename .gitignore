@@ -1,3 +1,5 @@
-windmill.scad
-__pycache__
-*~
+_build/
+_build.lock
+__pycache__/
+*.pyc
+/tmp/

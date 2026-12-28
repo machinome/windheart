@@ -1,0 +1,8 @@
+[tool.machinome]
+model = "windmill"
+
+[tool.machinome.models]
+windmill = "windheart.windmill:Windheart"
+
+[tool.machinome-studio]
+profile = "openspec-builder"

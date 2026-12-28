@@ -12,10 +12,10 @@ stand still when it is 0.
 - **WHEN** `wind` is 0
 - **THEN** nothing moves
 
-### Requirement: Views explain the machine
-The viewer SHALL offer the whole machine, the gears that turn each other, and
-the way from a reel to the pump.
+### Requirement: The works can be seen
+The case SHALL be one named part of the tree, so that the viewer hides it and
+shows the gears turning.
 
-#### Scenario: Choosing a view
-- **WHEN** a view is chosen
-- **THEN** only the parts that idea needs are shown and the machine goes on turning
+#### Scenario: Case taken off
+- **WHEN** the case is hidden in the viewer's tree
+- **THEN** the worm, the reels and the rods are in sight and go on turning
